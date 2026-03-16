@@ -81,11 +81,7 @@ export default function App() {
       {/* Sticky header */}
       <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-zinc-200 px-4 sm:px-6 h-14 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Logo />
-          <div>
-            <span className="text-sm font-bold text-zinc-900 tracking-tight">Family</span>
-            <span className="text-sm font-bold text-primary tracking-tight"> Cal</span>
-          </div>
+          <span className="text-xl font-black text-zinc-900 tracking-tighter">CAL</span>
         </div>
         <button
           onClick={() => setCurrentMonth(new Date())}
