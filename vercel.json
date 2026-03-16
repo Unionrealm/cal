@@ -1,0 +1,5 @@
+{
+  "buildCommand": "cd family-calendar && npm install && npm run build",
+  "outputDirectory": "family-calendar/dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
