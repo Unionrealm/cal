@@ -14,9 +14,7 @@ import {
 } from '../utils/dateHelpers';
 
 export default function DateRangePicker({ startDate, endDate, onRangeChange }) {
-  const [viewMonth, setViewMonth] = useState(() => {
-    return startDate ? parseISO(startDate) : new Date();
-  });
+  const [viewMonth, setViewMonth] = useState(() => startDate ? parseISO(startDate) : new Date());
   const [selectingEnd, setSelectingEnd] = useState(false);
   const [hoverDate, setHoverDate] = useState(null);
 
@@ -26,32 +24,21 @@ export default function DateRangePicker({ startDate, endDate, onRangeChange }) {
   const parsedStart = startDate ? parseISO(startDate) : null;
   const parsedEnd = endDate ? parseISO(endDate) : null;
 
-  const isInRange = useCallback(
-    (day) => {
-      if (!parsedStart) return false;
-      const end = selectingEnd && hoverDate ? hoverDate : parsedEnd;
-      if (!end) return false;
-
-      const rangeStart = isBefore(parsedStart, end) ? parsedStart : end;
-      const rangeEnd = isBefore(parsedStart, end) ? end : parsedStart;
-
-      return (
-        isWithinInterval(day, { start: rangeStart, end: rangeEnd }) ||
-        isSameDay(day, rangeStart) ||
-        isSameDay(day, rangeEnd)
-      );
-    },
-    [parsedStart, parsedEnd, selectingEnd, hoverDate]
-  );
+  const isInRange = useCallback((day) => {
+    if (!parsedStart) return false;
+    const end = selectingEnd && hoverDate ? hoverDate : parsedEnd;
+    if (!end) return false;
+    const rangeStart = isBefore(parsedStart, end) ? parsedStart : end;
+    const rangeEnd = isBefore(parsedStart, end) ? end : parsedStart;
+    return isWithinInterval(day, { start: rangeStart, end: rangeEnd });
+  }, [parsedStart, parsedEnd, selectingEnd, hoverDate]);
 
   const handleDayClick = (day) => {
     const dateStr = format(day, 'yyyy-MM-dd');
     if (!parsedStart || (parsedStart && parsedEnd && !selectingEnd)) {
-      // Start new selection
       onRangeChange(dateStr, dateStr);
       setSelectingEnd(true);
     } else {
-      // Set end date
       if (isBefore(day, parsedStart)) {
         onRangeChange(dateStr, format(parsedStart, 'yyyy-MM-dd'));
       } else {
@@ -62,12 +49,6 @@ export default function DateRangePicker({ startDate, endDate, onRangeChange }) {
     }
   };
 
-  const handleMouseEnter = (day) => {
-    if (selectingEnd) {
-      setHoverDate(day);
-    }
-  };
-
   return (
     <div className="select-none">
       {/* Month nav */}
@@ -75,21 +56,21 @@ export default function DateRangePicker({ startDate, endDate, onRangeChange }) {
         <button
           type="button"
           onClick={() => setViewMonth((m) => subMonths(m, 1))}
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-navy-700 transition-colors text-navy-400 hover:text-navy-200"
+          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-zinc-200 transition-colors text-zinc-400 hover:text-zinc-900"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <span className="text-sm font-semibold text-navy-200">
+        <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
           {format(viewMonth, 'MMMM yyyy')}
         </span>
         <button
           type="button"
           onClick={() => setViewMonth((m) => addMonths(m, 1))}
-          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-navy-700 transition-colors text-navy-400 hover:text-navy-200"
+          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-zinc-200 transition-colors text-zinc-400 hover:text-zinc-900"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
           </svg>
         </button>
@@ -98,7 +79,7 @@ export default function DateRangePicker({ startDate, endDate, onRangeChange }) {
       {/* Weekday headers */}
       <div className="grid grid-cols-7 mb-1">
         {weekDays.map((d) => (
-          <div key={d} className="text-center text-[10px] font-medium text-navy-500 py-1">
+          <div key={d} className="text-center text-[10px] font-bold text-zinc-400 uppercase tracking-wider py-1">
             {d}
           </div>
         ))}
@@ -118,16 +99,16 @@ export default function DateRangePicker({ startDate, endDate, onRangeChange }) {
               key={day.toISOString()}
               type="button"
               onClick={() => handleDayClick(day)}
-              onMouseEnter={() => handleMouseEnter(day)}
-              onTouchStart={() => handleMouseEnter(day)}
+              onMouseEnter={() => selectingEnd && setHoverDate(day)}
+              onTouchStart={() => selectingEnd && setHoverDate(day)}
               className={`
-                h-9 flex items-center justify-center text-xs font-medium
-                transition-all duration-100 relative
-                ${!inMonth ? 'text-navy-600' : 'text-navy-300'}
-                ${inRange && !isStart && !isEnd ? 'bg-primary/15' : ''}
-                ${isStart || isEnd ? 'bg-primary text-white rounded-full z-10' : ''}
-                ${!isStart && !isEnd && !inRange ? 'hover:bg-navy-700 rounded-full' : ''}
-                ${today && !isStart && !isEnd ? 'ring-1 ring-primary/50 rounded-full' : ''}
+                h-9 flex items-center justify-center text-xs font-semibold
+                transition-all duration-75 relative z-0
+                ${!inMonth ? 'text-zinc-300' : 'text-zinc-700'}
+                ${inRange && !isStart && !isEnd ? 'bg-indigo-50 text-zinc-900 z-0' : ''}
+                ${isStart || isEnd ? 'bg-zinc-900 text-white rounded-full z-10' : ''}
+                ${!isStart && !isEnd && !inRange ? 'hover:bg-zinc-100 rounded-full' : ''}
+                ${today && !isStart && !isEnd ? 'ring-2 ring-inset ring-zinc-300 rounded-full' : ''}
               `}
             >
               {day.getDate()}
@@ -136,14 +117,17 @@ export default function DateRangePicker({ startDate, endDate, onRangeChange }) {
         })}
       </div>
 
-      {/* Duration label */}
-      {startDate && endDate && (
-        <div className="mt-2 text-center">
-          <span className="text-xs text-navy-400 font-medium">
+      {/* Duration / selection hint */}
+      <div className="mt-3 flex items-center justify-between">
+        <p className="text-[11px] text-zinc-400 font-medium">
+          {selectingEnd ? '↗ Tap an end date' : 'Tap to select start'}
+        </p>
+        {startDate && endDate && (
+          <span className="text-[11px] font-bold text-zinc-900 bg-zinc-100 px-2.5 py-1 rounded-full">
             {formatDuration(startDate, endDate)}
           </span>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

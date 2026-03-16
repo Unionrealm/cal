@@ -18,11 +18,8 @@ const CalendarCell = memo(function CalendarCell({
   const today = isToday(day);
   const dayNum = day.getDate();
 
-  // Process events for this cell: determine which are multi-day spanning and which are single
   const { chips, hiddenCount } = useMemo(() => {
     const result = [];
-
-    // Sort events: multi-day first (by start date), then single-day
     const sorted = [...events].sort((a, b) => {
       const aMulti = a.startDate !== a.endDate;
       const bMulti = b.startDate !== b.endDate;
@@ -35,15 +32,12 @@ const CalendarCell = memo(function CalendarCell({
       const start = parseISO(event.startDate);
       const end = parseISO(event.endDate);
       const isMulti = event.startDate !== event.endDate;
-
       const visibleStart = isBefore(start, weekStart) ? weekStart : start;
       const visibleEnd = isAfter(end, weekEnd) ? weekEnd : end;
-
       const isStartCell = isSameDay(day, visibleStart);
       const isEndCell = isSameDay(day, visibleEnd);
 
       if (isMulti) {
-        // Multi-day: only render chip on the start cell of this week's visible portion
         if (isStartCell) {
           const dayIndex = Math.round((day - weekStart) / 86400000);
           const endIndex = Math.round((visibleEnd - weekStart) / 86400000);
@@ -56,49 +50,42 @@ const CalendarCell = memo(function CalendarCell({
             isMulti: true,
           });
         }
-        // Non-start cells for multi-day: reserve space but don't render
-        // We skip them in rendering
       } else {
-        result.push({
-          event,
-          isStart: true,
-          isEnd: true,
-          span: 1,
-          isMulti: false,
-        });
+        result.push({ event, isStart: true, isEnd: true, span: 1, isMulti: false });
       }
     }
 
-    const visible = result.slice(0, MAX_VISIBLE);
-    const hidden = result.length - MAX_VISIBLE;
-    return { chips: visible, hiddenCount: hidden > 0 ? hidden : 0 };
+    return {
+      chips: result.slice(0, MAX_VISIBLE),
+      hiddenCount: Math.max(0, result.length - MAX_VISIBLE),
+    };
   }, [events, day, weekStart, weekEnd]);
 
   return (
     <div
       onClick={() => onDayClick(day)}
       className={`
-        calendar-cell relative flex flex-col p-0.5 sm:p-1 border-r border-b cursor-pointer
+        calendar-cell relative flex flex-col p-1 sm:p-1.5 cursor-pointer
         transition-colors duration-100
-        ${inMonth ? 'border-navy-800' : 'border-navy-800/50'}
-        ${inMonth ? 'hover:bg-navy-800/60' : 'hover:bg-navy-800/30'}
-        ${!inMonth ? 'opacity-40' : ''}
+        ${inMonth ? 'bg-white hover:bg-zinc-50' : 'bg-zinc-50 hover:bg-zinc-100'}
+        ${today ? 'bg-indigo-50! hover:bg-indigo-100/70!' : ''}
       `}
     >
+      {/* Day number */}
       <div className="flex items-center justify-center sm:justify-start mb-0.5">
         <span
           className={`
-            text-xs sm:text-sm font-medium w-6 h-6 flex items-center justify-center rounded-full
-            transition-colors duration-150
-            ${today ? 'bg-primary text-white' : ''}
-            ${!today && inMonth ? 'text-navy-200' : ''}
-            ${!today && !inMonth ? 'text-navy-600' : ''}
+            text-xs sm:text-sm w-7 h-7 flex items-center justify-center rounded-full font-semibold transition-all
+            ${today ? 'bg-zinc-900 text-white shadow-sm' : ''}
+            ${!today && inMonth ? 'text-zinc-800 hover:bg-zinc-100' : ''}
+            ${!today && !inMonth ? 'text-zinc-300' : ''}
           `}
         >
           {dayNum}
         </span>
       </div>
 
+      {/* Event chips */}
       <div className="flex flex-col gap-0.5 overflow-hidden flex-1 min-w-0">
         {chips.map(({ event, isStart, isEnd, span, isMulti }) => (
           <div
@@ -106,10 +93,7 @@ const CalendarCell = memo(function CalendarCell({
             className="relative"
             style={
               isMulti && span > 1
-                ? {
-                    width: `calc(${span * 100}% + ${(span - 1) * 1}px)`,
-                    zIndex: 10,
-                  }
+                ? { width: `calc(${span * 100}% + ${(span - 1) * 1}px)`, zIndex: 10 }
                 : {}
             }
           >
@@ -119,25 +103,24 @@ const CalendarCell = memo(function CalendarCell({
               isEnd={isEnd}
               onClick={onEventClick}
               onDelete={onDeleteEvent}
-              compact={true}
             />
           </div>
         ))}
         {hiddenCount > 0 && (
-          <span className="text-[10px] text-navy-400 font-medium pl-1 hover:text-navy-200 transition-colors">
+          <span className="text-[10px] font-semibold text-zinc-400 pl-1 leading-4">
             +{hiddenCount} more
           </span>
         )}
       </div>
 
-      {/* Dot indicator for events on mobile when chips are not visible */}
-      {events.length > 0 && (
+      {/* Mobile dot indicators */}
+      {events.length > 0 && chips.length === 0 && (
         <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-0.5 sm:hidden">
           {events.slice(0, 3).map((ev) => (
             <div
               key={ev.id}
-              className="w-1 h-1 rounded-full"
-              style={{ backgroundColor: ev.color || '#6366F1' }}
+              className="w-1.5 h-1.5 rounded-full"
+              style={{ backgroundColor: ev.color || '#6366f1' }}
             />
           ))}
         </div>

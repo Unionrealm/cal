@@ -23,82 +23,73 @@ export default function Calendar({
   const days = useMemo(() => getCalendarDays(currentMonth), [currentMonth]);
   const weeks = useMemo(() => {
     const result = [];
-    for (let i = 0; i < days.length; i += 7) {
-      result.push(days.slice(i, i + 7));
-    }
+    for (let i = 0; i < days.length; i += 7) result.push(days.slice(i, i + 7));
     return result;
   }, [days]);
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="flex items-center justify-between px-2 sm:px-4 py-4 sm:py-6">
+    <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm">
+      {/* Month header */}
+      <div className="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-zinc-100">
         <button
           onClick={() => onMonthChange(subMonths(currentMonth, 1))}
-          className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-navy-800 active:bg-navy-700 transition-colors text-navy-400 hover:text-white"
+          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-zinc-100 active:bg-zinc-200 transition-colors text-zinc-400 hover:text-zinc-900"
           aria-label="Previous month"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
 
         <div className="text-center">
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-            {format(currentMonth, 'MMMM')}
-          </h1>
-          <p className="text-xs sm:text-sm text-navy-400 font-medium">
-            {format(currentMonth, 'yyyy')}
-          </p>
+          <h2 className="text-base font-bold text-zinc-900 tracking-tight">
+            {format(currentMonth, 'MMMM yyyy')}
+          </h2>
         </div>
 
         <button
           onClick={() => onMonthChange(addMonths(currentMonth, 1))}
-          className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-navy-800 active:bg-navy-700 transition-colors text-navy-400 hover:text-white"
+          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-zinc-100 active:bg-zinc-200 transition-colors text-zinc-400 hover:text-zinc-900"
           aria-label="Next month"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
           </svg>
         </button>
       </div>
 
-      {/* Weekday headers */}
-      <div className="grid grid-cols-7 border-b border-navy-800">
+      {/* Weekday labels */}
+      <div className="grid grid-cols-7 bg-zinc-50 border-b border-zinc-100">
         {WEEKDAYS.map((day) => (
           <div
             key={day}
-            className="text-center py-2 text-[11px] sm:text-xs font-semibold text-navy-500 uppercase tracking-wider"
+            className="text-center py-2.5 text-[10px] sm:text-[11px] font-bold text-zinc-400 uppercase tracking-widest"
           >
             {day}
           </div>
         ))}
       </div>
 
-      {/* Calendar grid */}
-      <div className="flex-1 grid grid-rows-[repeat(auto-fill,1fr)] border-l border-t border-navy-800">
-        {weeks.map((week, wi) => (
-          <div key={wi} className="grid grid-cols-7">
-            {week.map((day) => {
-              const dayEvents = getEventsForDay(events, day);
-              const weekStart = startOfWeek(day, { weekStartsOn: 0 });
-              const weekEnd = endOfWeek(day, { weekStartsOn: 0 });
-              return (
-                <CalendarCell
-                  key={day.toISOString()}
-                  day={day}
-                  currentMonth={currentMonth}
-                  events={dayEvents}
-                  weekStart={weekStart}
-                  weekEnd={weekEnd}
-                  onDayClick={onDayClick}
-                  onEventClick={onEventClick}
-                  onDeleteEvent={onDeleteEvent}
-                />
-              );
-            })}
-          </div>
-        ))}
+      {/* Grid */}
+      <div className="grid grid-cols-7 gap-px bg-zinc-100">
+        {days.map((day) => {
+          const dayEvents = getEventsForDay(events, day);
+          const weekStart = startOfWeek(day, { weekStartsOn: 0 });
+          const weekEnd = endOfWeek(day, { weekStartsOn: 0 });
+          return (
+            <CalendarCell
+              key={day.toISOString()}
+              day={day}
+              currentMonth={currentMonth}
+              events={dayEvents}
+              weekStart={weekStart}
+              weekEnd={weekEnd}
+              onDayClick={onDayClick}
+              onEventClick={onEventClick}
+              onDeleteEvent={onDeleteEvent}
+            />
+          );
+        })}
       </div>
     </div>
   );
